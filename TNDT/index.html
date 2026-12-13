@@ -658,7 +658,7 @@
   </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwuwjstPMxae9Em6MAo6hrL-M0X3uFLtNNfCk0pNCbcXbidaMup9FlSRlRxdlstx8u/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5H9LDCEX4r6SRomvjHX53Zzr4GswURHtegrkZtQjcMfvOrcpz9adoW58Lxi54yruq/exec";
 
     const SECTIONS = [
       {
@@ -1038,84 +1038,175 @@
       }
     }
 
-    async function loadReport() {
-      const dateVal = document.getElementById("reportDate").value;
-      if (!dateVal) {
-        alert("กรุณาเลือกวันที่แสดงผลรายงาน");
-        return;
-      }
+   
+async function loadReport() {
 
-      const summaryEl = document.getElementById("reportSummary");
-      const wrapEl = document.getElementById("reportTableWrap");
-      summaryEl.textContent = `กำลังโหลดรายงานวันที่ ${dateVal}...`;
-      wrapEl.innerHTML = "";
+  const dateVal = document.getElementById("reportDate").value;
 
-      try {
-        const res = await fetch(
-          `${SCRIPT_URL}?action=report&date=${encodeURIComponent(dateVal)}&emp=${encodeURIComponent(currentEmp)}`
-        );
-        const data = await res.json();
-        if (data.status !== "success") {
-          throw new Error(data.message || "โหลดรายงานไม่สำเร็จ");
-        }
+  if (!dateVal) {
+    alert("กรุณาเลือกวันที่แสดงผลรายงาน");
+    return;
+  }
 
-        const records = data.records || [];
-        if (records.length === 0) {
-          summaryEl.textContent = `วันที่ ${dateVal} • ไม่พบข้อมูลการตรวจ`;
-          wrapEl.innerHTML = `<div style="padding:16px;color:#6b7280;">ไม่มีข้อมูลการตรวจในวันที่เลือก</div>`;
-          return;
-        }
+  const summaryEl = document.getElementById("reportSummary");
+  const wrapEl = document.getElementById("reportTableWrap");
 
-        const roomMap = new Map();
-        records.forEach(rec => {
-          if (rec.room) {
-            roomMap.set(rec.room, rec);
-          }
-        });
+  summaryEl.textContent = `กำลังโหลดข้อมูลวันที่ ${dateVal}...`;
+  wrapEl.innerHTML = "";
 
-        const rooms = Array.from(roomMap.keys());
-        const topics = (Array.isArray(data.headers) && data.headers.length > 0)
-          ? data.headers
-          : ALL_ITEMS;
+  try {
 
-        summaryEl.textContent = `วันที่: ${dateVal} | จำนวนห้องที่ตรวจ: ${rooms.length} ห้อง`;
+    // Search by DATE.
+    // Employee ID is only used for authorization.
+    const url =
+      `${SCRIPT_URL}?action=report` +
+      `&date=${encodeURIComponent(dateVal)}` +
+      `&emp=${encodeURIComponent(currentEmp)}`;
 
-        let html = `<table class="a4-table"><thead><tr>`;
-        html += `<th class="topic-col">รายการหัวข้อตรวจ (${topics.length} ข้อ)</th>`;
-        rooms.forEach(room => {
-          const rec = roomMap.get(room);
-          html += `<th>ห้อง ${escapeHtml(room)}<span class="sub-header">ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}</span></th>`;
-        });
-        html += `</tr></thead><tbody>`;
+    const res = await fetch(url);
+    const data = await res.json();
 
-        topics.forEach(topic => {
-          html += `<tr><td class="topic-col">${escapeHtml(topic)}</td>`;
-          rooms.forEach(room => {
-            const rec = roomMap.get(room);
-            const val = (rec.items && rec.items[topic]) ? rec.items[topic] : "";
-            let cls = "";
-            if (val === "Yes") cls = "badge-yes";
-            else if (val === "No") cls = "badge-no";
-            else if (val === "Poor") cls = "badge-poor";
-            html += `<td class="${cls}">${escapeHtml(val || "-")}</td>`;
-          });
-          html += `</tr>`;
-        });
-
-        html += `<tr><td class="topic-col">หมายเหตุ (Comment)</td>`;
-        rooms.forEach(room => {
-          const rec = roomMap.get(room);
-          html += `<td>${escapeHtml(rec.comment || "-")}</td>`;
-        });
-        html += `</tr>`;
-
-        html += `</tbody></table>`;
-        wrapEl.innerHTML = html;
-      } catch (err) {
-        summaryEl.textContent = "โหลดรายงานไม่สำเร็จ";
-        wrapEl.innerHTML = `<div style="padding:16px;color:#991b1b;">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
-      }
+    if (data.status !== "success") {
+      throw new Error(data.message || "โหลดรายงานไม่สำเร็จ");
     }
+
+    const records = data.records || [];
+
+    if (records.length === 0) {
+      summaryEl.textContent =
+        `วันที่ ${dateVal} • ไม่พบข้อมูลการตรวจ`;
+
+      wrapEl.innerHTML =
+        `<div style="padding:16px;color:#6b7280;">
+          ไม่มีข้อมูลการตรวจในวันที่เลือก
+        </div>`;
+
+      return;
+    }
+
+    // Keep the latest record for each room.
+    const roomMap = new Map();
+
+    records.forEach(rec => {
+      if (!roomMap.has(rec.room)) {
+        roomMap.set(rec.room, rec);
+      } else {
+        const old = roomMap.get(rec.room);
+        // Records are read in sheet order.
+        roomMap.set(rec.room, rec);
+      }
+    });
+
+    const rooms = Array.from(roomMap.keys());
+
+    const topics =
+      data.headers && data.headers.length
+        ? data.headers
+        : ALL_ITEMS;
+
+    summaryEl.textContent =
+      `วันที่ตรวจ: ${dateVal} | จำนวนห้อง: ${rooms.length} ห้อง`;
+
+    let html = `
+      <table class="a4-table">
+        <thead>
+          <tr>
+            <th class="topic-col">
+              รายการตรวจ (${topics.length} ข้อ)
+            </th>
+    `;
+
+    rooms.forEach(room => {
+
+      const rec = roomMap.get(room);
+
+      html += `
+        <th>
+          ห้อง ${escapeHtml(room)}
+          <span class="sub-header">
+            ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}
+          </span>
+        </th>
+      `;
+
+    });
+
+    html += `
+        </tr>
+      </thead>
+      <tbody>
+    `;
+
+    topics.forEach(topic => {
+
+      html += `
+        <tr>
+          <td class="topic-col">${escapeHtml(topic)}</td>
+      `;
+
+      rooms.forEach(room => {
+
+        const rec = roomMap.get(room);
+
+        const val =
+          rec.items && rec.items[topic]
+            ? rec.items[topic]
+            : "";
+
+        let cls = "";
+
+        if (val === "Yes") cls = "badge-yes";
+        if (val === "No") cls = "badge-no";
+        if (val === "Poor") cls = "badge-poor";
+
+        html += `
+          <td class="${cls}">
+            ${escapeHtml(val || "-")}
+          </td>
+        `;
+
+      });
+
+      html += `</tr>`;
+
+    });
+
+    // Comment row
+    html += `
+      <tr>
+        <td class="topic-col">หมายเหตุ (Comment)</td>
+    `;
+
+    rooms.forEach(room => {
+
+      const rec = roomMap.get(room);
+
+      html += `
+        <td>${escapeHtml(rec.comment || "-")}</td>
+      `;
+
+    });
+
+    html += `
+      </tr>
+      </tbody>
+      </table>
+    `;
+
+    wrapEl.innerHTML = html;
+
+  } catch (err) {
+
+    summaryEl.textContent = "โหลดรายงานไม่สำเร็จ";
+
+    wrapEl.innerHTML = `
+      <div style="padding:16px;color:#991b1b;">
+        เกิดข้อผิดพลาด: ${escapeHtml(err.message)}
+      </div>
+    `;
+
+  }
+}
 
     boot();
   </script>
