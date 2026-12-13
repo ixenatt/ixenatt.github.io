@@ -645,6 +645,8 @@
         </div>
         <button type="button" class="primary" onclick="loadReport()">ดูรายงาน</button>
         <button type="button" onclick="window.print()">พิมพ์ / บันทึก A4</button>
+        <button type="button" onclick="exportReportXLSX()">Export XLSX</button>
+        <button type="button" onclick="exportReportCSV()">Export CSV</button>
       </div>
 
       <div class="a4-sheet">
@@ -657,6 +659,7 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5H9LDCEX4r6SRomvjHX53Zzr4GswURHtegrkZtQjcMfvOrcpz9adoW58Lxi54yruq/exec";
 
@@ -1108,27 +1111,24 @@ async function loadReport() {
       `วันที่ตรวจ: ${dateVal} | จำนวนห้อง: ${rooms.length} ห้อง`;
 
     let html = `
-      <table class="a4-table">
+      <table class="a4-table" id="dailyReportTable">
         <thead>
           <tr>
-            <th class="topic-col">
+            <th class="topic-col" rowspan="2">
               รายการตรวจ (${topics.length} ข้อ)
             </th>
     `;
 
+    // แถวแรก: หมายเลขห้องเท่านั้น
     rooms.forEach(room => {
+      html += `<th>${escapeHtml(room)}</th>`;
+    });
 
+    // แถวที่สอง: รหัสผู้ตรวจ แยกจากหมายเลขห้อง ไม่มีคำกำกับ
+    html += `</tr><tr>`;
+    rooms.forEach(room => {
       const rec = roomMap.get(room);
-
-      html += `
-        <th>
-          ห้อง ${escapeHtml(room)}
-          <span class="sub-header">
-            ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}
-          </span>
-        </th>
-      `;
-
+      html += `<td>${escapeHtml(rec.checkedBy || "-")}</td>`;
     });
 
     html += `
@@ -1207,6 +1207,44 @@ async function loadReport() {
 
   }
 }
+
+    function getReportTable() {
+      const table = document.getElementById("dailyReportTable");
+      if (!table) {
+        alert("กรุณาโหลดรายงานก่อน Export");
+        return null;
+      }
+      if (typeof XLSX === "undefined") {
+        alert("โหลดเครื่องมือ Export ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
+        return null;
+      }
+      return table;
+    }
+
+    function exportReportXLSX() {
+      const table = getReportTable();
+      if (!table) return;
+      const workbook = XLSX.utils.table_to_book(table, { sheet: "Daily Report" });
+      const dateVal = document.getElementById("reportDate").value || "report";
+      XLSX.writeFile(workbook, `Tinidee_Standards_${dateVal}.xlsx`);
+    }
+
+    function exportReportCSV() {
+      const table = getReportTable();
+      if (!table) return;
+      const worksheet = XLSX.utils.table_to_sheet(table);
+      const csv = "\uFEFF" + XLSX.utils.sheet_to_csv(worksheet);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const dateVal = document.getElementById("reportDate").value || "report";
+      link.href = url;
+      link.download = `Tinidee_Standards_${dateVal}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
 
     boot();
   </script>
