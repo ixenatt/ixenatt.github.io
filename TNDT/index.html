@@ -10,7 +10,6 @@
       --bg: #090d16;
       --bg-elevated: rgba(17, 24, 39, 0.86);
       --card: rgba(20, 27, 45, 0.88);
-      --card-hover: rgba(27, 36, 59, 0.96);
       --text: #f3f6fb;
       --muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.16);
@@ -305,7 +304,6 @@
       font-weight: 500;
     }
 
-    /* Report & A4 Layout */
     .report-controls {
       display: flex;
       align-items: flex-end;
@@ -931,17 +929,21 @@
         });
 
         const rooms = Array.from(roomMap.keys());
+        const topics = (Array.isArray(data.headers) && data.headers.length > 0)
+          ? data.headers
+          : ALL_ITEMS;
+
         summaryEl.textContent = `วันที่: ${dateVal} | จำนวนห้องที่ตรวจ: ${rooms.length} ห้อง`;
 
         let html = `<table class="a4-table"><thead><tr>`;
-        html += `<th class="topic-col">รายการหัวข้อตรวจ (60 ข้อ)</th>`;
+        html += `<th class="topic-col">รายการหัวข้อตรวจ (${topics.length} ข้อ)</th>`;
         rooms.forEach(room => {
           const rec = roomMap.get(room);
           html += `<th>ห้อง ${escapeHtml(room)}<span class="sub-header">ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}</span></th>`;
         });
         html += `</tr></thead><tbody>`;
 
-        ALL_ITEMS.forEach(topic => {
+        topics.forEach(topic => {
           html += `<tr><td class="topic-col">${escapeHtml(topic)}</td>`;
           rooms.forEach(room => {
             const rec = roomMap.get(room);
