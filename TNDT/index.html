@@ -580,7 +580,7 @@
   </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHmrn-Ic_OkA0vMjfZn7fgki6TBkUrtoH9ln05BMIGm39FKgBZw4h6_NRPmmhr69PB/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqQdiOvMPBMjhdY3HaUR6F-CWDoCIop7jzKjD6vLbGuktF_EzHT5cVXtAMvBQIhTjK/exec";
 
     const SECTIONS = [
       {
@@ -785,7 +785,7 @@
       const done = ALL_ITEMS.filter(item => Boolean(answers[item])).length;
       const issues = ALL_ITEMS.filter(item => answers[item] === "No" || answers[item] === "Poor").length;
       document.getElementById("progressSummary").textContent =
-        `ตรวจแล้ว ${done} / ${ALL_ITEMS.length} ข้อ • ปัญหา ${issues} ข้อ`;
+        `ตรวจแล้ว ${done} / ${ALL_ITEMS.length} ข้อ • ปัญหา 0 ข้อ`.replace("0 ข้อ", `${issues} ข้อ`);
     }
 
     async function loadMasterData() {
