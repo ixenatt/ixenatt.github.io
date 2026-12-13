@@ -28,7 +28,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 96px;
+      padding-bottom: 90px;
     }
 
     header {
@@ -76,6 +76,12 @@
 
     button:hover { background: #f9fafb; }
 
+    button.active-tab {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
     button.primary {
       background: var(--primary);
       color: #fff;
@@ -85,7 +91,7 @@
     button.primary:hover { background: var(--primary-hover); }
 
     .container {
-      max-width: 900px;
+      max-width: 1100px;
       margin: 16px auto;
       padding: 0 14px;
     }
@@ -100,7 +106,7 @@
 
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
     }
 
@@ -231,35 +237,84 @@
       color: var(--muted);
     }
 
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+    .report-controls {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--card);
-      border-radius: 12px;
-      max-width: 640px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 18px;
-    }
-
-    .history-item {
+    .table-wrap {
+      overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    table.matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 600px;
+    }
+
+    table.matrix-table th,
+    table.matrix-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.matrix-table th {
+      background: #f9fafb;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    table.matrix-table th.topic-col,
+    table.matrix-table td.topic-col {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 4;
+      min-width: 240px;
+      font-weight: 600;
+    }
+
+    table.matrix-table th.topic-col {
+      background: #f3f4f6;
+      z-index: 6;
+    }
+
+    .sub-header {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-yes {
+      background: var(--yes-bg);
+      color: var(--yes-text);
+      font-weight: 700;
+    }
+
+    .badge-no {
+      background: var(--no-bg);
+      color: var(--no-text);
+      font-weight: 700;
+    }
+
+    .badge-poor {
+      background: var(--poor-bg);
+      color: var(--poor-text);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -270,12 +325,14 @@
       <p id="statusBanner">กำลังเชื่อมต่อ Google Sheet...</p>
     </div>
     <div class="header-actions">
+      <button type="button" id="tabInspectBtn" class="active-tab" onclick="switchView('inspect')">หน้าตรวจเช็ก</button>
+      <button type="button" id="tabReportBtn" onclick="switchView('report')">หน้ารายงาน</button>
       <button type="button" onclick="loadMasterData()">รีเฟรช DATA</button>
-      <button type="button" onclick="openHistoryModal()">ประวัติ (<span id="historyCount">0</span>)</button>
     </div>
   </header>
 
-  <main class="container">
+  <!-- หน้าตรวจเช็ก -->
+  <main class="container" id="inspectView">
     <section class="card">
       <div class="meta-grid">
         <div class="field">
@@ -335,30 +392,32 @@
         <textarea id="commentInput" rows="3" placeholder="ระบุรายละเอียดจุดที่ต้องแก้ไขเพิ่มเติม..."></textarea>
       </div>
     </section>
+
+    <div class="footer-bar">
+      <div class="summary-text" id="progressSummary">ตรวจแล้ว 0 / 60 ข้อ • ปัญหา 0 ข้อ</div>
+      <button type="button" class="primary" id="submitBtn" onclick="submitChecklist()">บันทึกลง Google Sheet</button>
+    </div>
   </main>
 
-  <div class="footer-bar">
-    <div class="summary-text" id="progressSummary">ตรวจแล้ว 0 / 60 ข้อ • ปัญหา 0 ข้อ</div>
-    <button type="button" class="primary" id="submitBtn" onclick="submitChecklist()">บันทึกลง Google Sheet</button>
-  </div>
-
-  <!-- Modal ประวัติในเครื่อง -->
-  <div class="modal-backdrop" id="historyModal">
-    <div class="modal">
-      <h2 style="margin-top:0;">ประวัติการบันทึกในเครื่อง</h2>
-      <div style="margin-bottom:12px; display:flex; gap:8px;">
-        <button type="button" onclick="exportHistoryCSV()">Export CSV</button>
-        <button type="button" onclick="clearHistory()">ล้างประวัติ</button>
+  <!-- หน้ารายงาน: หัวข้อเป็นแถว / หมายเลขห้องเป็นคอลัมน์ -->
+  <main class="container" id="reportView" style="display:none;">
+    <section class="card">
+      <div class="report-controls">
+        <div class="field" style="min-width:210px;">
+          <label for="reportDate">เลือกวันที่แสดงผลรายงาน</label>
+          <input id="reportDate" type="date" onchange="loadReport()" />
+        </div>
+        <button type="button" class="primary" onclick="loadReport()">ดูรายงาน</button>
       </div>
-      <div id="historyList"></div>
-      <div style="margin-top:14px; text-align:right;">
-        <button type="button" onclick="closeHistoryModal()">ปิด</button>
+      <div id="reportSummary" style="font-size:0.85rem;color:#6b7280;margin-bottom:10px;">
+        เลือกวันที่เพื่อแสดงตารางสรุปแต่ละหัวข้อเทียบกับหมายเลขห้อง
       </div>
-    </div>
-  </div>
+      <div class="table-wrap" id="reportTableWrap"></div>
+    </section>
+  </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT8UHn6tw6rl4vAlElL_NSaDEKHqnnTs8lcJB4JeV_Vq16GI1SBKiJErqxH0TPcZC-/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHmrn-Ic_OkA0vMjfZn7fgki6TBkUrtoH9ln05BMIGm39FKgBZw4h6_NRPmmhr69PB/exec";
 
     const SECTIONS = [
       {
@@ -449,7 +508,6 @@
     ];
 
     const ALL_ITEMS = SECTIONS.flatMap(s => s.items);
-    const STORAGE_HISTORY_KEY = "tinidee_checklist_history";
 
     let answers = {};
     let currentFilter = "all";
@@ -461,12 +519,26 @@
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, "0");
       const dd = String(today.getDate()).padStart(2, "0");
-      document.getElementById("checkDate").value = `${yyyy}-${mm}-${dd}`;
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      document.getElementById("checkDate").value = todayStr;
+      document.getElementById("reportDate").value = todayStr;
 
       renderChecklist();
       updateSummary();
-      updateHistoryBadge();
       loadMasterData();
+    }
+
+    function switchView(viewName) {
+      const isInspect = viewName === "inspect";
+      document.getElementById("inspectView").style.display = isInspect ? "block" : "none";
+      document.getElementById("reportView").style.display = isInspect ? "none" : "block";
+      document.getElementById("tabInspectBtn").classList.toggle("active-tab", isInspect);
+      document.getElementById("tabReportBtn").classList.toggle("active-tab", !isInspect);
+
+      if (!isInspect) {
+        loadReport();
+      }
     }
 
     function renderChecklist() {
@@ -559,7 +631,7 @@
       document.getElementById("statusBanner").textContent = "กำลังโหลดข้อมูลจาก Google Sheet...";
 
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(`${SCRIPT_URL}?action=master`);
         const data = await res.json();
         if (data.status !== "success") {
           throw new Error(data.message || "โหลดข้อมูลไม่สำเร็จ");
@@ -589,6 +661,14 @@
 
     function escapeAttr(str) {
       return String(str).replace(/"/g, "&quot;");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function submitChecklist() {
@@ -627,12 +707,6 @@
         comment: commentVal
       };
 
-      saveLocalHistory({
-        ...payload,
-        savedAt: new Date().toISOString(),
-        synced: false
-      });
-
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "กำลังบันทึก...";
@@ -646,108 +720,89 @@
         if (result.status !== "success") {
           throw new Error(result.message || "บันทึกไม่สำเร็จ");
         }
-        markLatestSynced(result.sheet || dateVal.slice(0, 7));
         alert(`บันทึกสำเร็จลงชีต "${result.sheet}" โดยรหัสพนักงาน ${result.checkedBy}`);
         document.getElementById("roomInput").value = "";
         document.getElementById("commentInput").value = "";
         clearAll();
       } catch (err) {
-        alert("ส่งข้อมูลเข้า Google Sheet ไม่สำเร็จ (เก็บสำรองไว้ในเครื่องแล้ว): " + err.message);
+        alert("ส่งข้อมูลเข้า Google Sheet ไม่สำเร็จ: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "บันทึกลง Google Sheet";
       }
     }
 
-    function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveLocalHistory(record) {
-      const list = getHistory();
-      list.unshift(record);
-      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
-      updateHistoryBadge();
-    }
-
-    function markLatestSynced(sheetName) {
-      const list = getHistory();
-      if (list.length > 0) {
-        list[0].synced = true;
-        list[0].sheet = sheetName;
-        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
-      }
-    }
-
-    function updateHistoryBadge() {
-      document.getElementById("historyCount").textContent = getHistory().length;
-    }
-
-    function openHistoryModal() {
-      const list = getHistory();
-      const container = document.getElementById("historyList");
-      if (list.length === 0) {
-        container.innerHTML = "<p style='color:#6b7280;'>ยังไม่มีประวัติการบันทึกในเครื่อง</p>";
-      } else {
-        container.innerHTML = list.map(rec => {
-          const issues = Object.entries(rec.items || {})
-            .filter(([, v]) => v === "No" || v === "Poor")
-            .map(([k, v]) => `${k}: ${v}`);
-          return `
-            <div class="history-item">
-              <strong>วันที่:</strong> ${rec.date} | <strong>ห้อง:</strong> ${rec.room} | <strong>ผู้ตรวจ (รหัส):</strong> ${rec.checkedBy}<br/>
-              <strong>สถานะ Sheet:</strong> ${rec.synced ? `บันทึกแล้ว (${rec.sheet || ""})` : "เก็บในเครื่อง"}<br/>
-              <strong>ข้อที่มีปัญหา:</strong> ${issues.length ? issues.join(", ") : "ไม่มี"}
-            </div>
-          `;
-        }).join("");
-      }
-      document.getElementById("historyModal").classList.add("open");
-    }
-
-    function closeHistoryModal() {
-      document.getElementById("historyModal").classList.remove("open");
-    }
-
-    function clearHistory() {
-      if (!confirm("ต้องการล้างประวัติทั้งหมดในเครื่องใช่หรือไม่?")) return;
-      localStorage.removeItem(STORAGE_HISTORY_KEY);
-      updateHistoryBadge();
-      openHistoryModal();
-    }
-
-    function exportHistoryCSV() {
-      const list = getHistory();
-      if (list.length === 0) {
-        alert("ไม่มีข้อมูลสำหรับ Export");
+    async function loadReport() {
+      const dateVal = document.getElementById("reportDate").value;
+      if (!dateVal) {
+        alert("กรุณาเลือกวันที่แสดงผลรายงาน");
         return;
       }
-      const headers = ["Date", "Room", "Checked By", "Synced", "Sheet", ...ALL_ITEMS, "Comment"];
-      const rows = list.map(rec => {
-        const base = [
-          rec.date || "",
-          rec.room || "",
-          rec.checkedBy || "",
-          rec.synced ? "Yes" : "No",
-          rec.sheet || ""
-        ];
-        const itemVals = ALL_ITEMS.map(k => (rec.items && rec.items[k]) || "");
-        return [...base, ...itemVals, rec.comment || ""];
-      });
 
-      const csvContent = [headers, ...rows]
-        .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-        .join("\n");
+      const summaryEl = document.getElementById("reportSummary");
+      const wrapEl = document.getElementById("reportTableWrap");
+      summaryEl.textContent = `กำลังโหลดข้อมูลรายงานวันที่ ${dateVal}...`;
+      wrapEl.innerHTML = "";
 
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `tinidee-checklist-${document.getElementById("checkDate").value}.csv`;
-      link.click();
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=report&date=${encodeURIComponent(dateVal)}`);
+        const data = await res.json();
+        if (data.status !== "success") {
+          throw new Error(data.message || "โหลดรายงานไม่สำเร็จ");
+        }
+
+        const records = data.records || [];
+        if (records.length === 0) {
+          summaryEl.textContent = `วันที่ ${dateVal}: ไม่พบข้อมูลการตรวจห้อง`;
+          wrapEl.innerHTML = `<div style="padding:18px;color:#6b7280;">ไม่มีข้อมูลการตรวจในวันที่เลือก</div>`;
+          return;
+        }
+
+        const roomMap = new Map();
+        records.forEach(rec => {
+          if (rec.room) {
+            roomMap.set(rec.room, rec);
+          }
+        });
+
+        const rooms = Array.from(roomMap.keys());
+        summaryEl.textContent = `วันที่ ${dateVal} (ชีต ${data.sheet}) • จำนวนห้องที่ตรวจ: ${rooms.length} ห้อง`;
+
+        let html = `<table class="matrix-table"><thead><tr>`;
+        html += `<th class="topic-col">หัวข้อตรวจ (60 รายการ)</th>`;
+        rooms.forEach(room => {
+          const rec = roomMap.get(room);
+          html += `<th>ห้อง ${escapeHtml(room)}<span class="sub-header">ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}</span></th>`;
+        });
+        html += `</tr></thead><tbody>`;
+
+        ALL_ITEMS.forEach(topic => {
+          html += `<tr><td class="topic-col">${escapeHtml(topic)}</td>`;
+          rooms.forEach(room => {
+            const rec = roomMap.get(room);
+            const val = (rec.items && rec.items[topic]) ? rec.items[topic] : "";
+            let cls = "";
+            if (val === "Yes") cls = "badge-yes";
+            else if (val === "No") cls = "badge-no";
+            else if (val === "Poor") cls = "badge-poor";
+            html += `<td class="${cls}">${escapeHtml(val || "-")}</td>`;
+          });
+          html += `</tr>`;
+        });
+
+        html += `<tr><td class="topic-col">หมายเหตุ (Comment)</td>`;
+        rooms.forEach(room => {
+          const rec = roomMap.get(room);
+          html += `<td>${escapeHtml(rec.comment || "-")}</td>`;
+        });
+        html += `</tr>`;
+
+        html += `</tbody></table>`;
+        wrapEl.innerHTML = html;
+      } catch (err) {
+        summaryEl.textContent = "โหลดรายงานไม่สำเร็จ";
+        wrapEl.innerHTML = `<div style="padding:18px;color:#991b1b;">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
+      }
     }
 
     init();
