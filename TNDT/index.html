@@ -105,6 +105,11 @@
       border-color: var(--border-strong);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     button.active-tab {
       background: var(--accent-soft);
       color: var(--accent-hover);
@@ -173,6 +178,10 @@
     .field textarea:focus {
       border-color: var(--accent-hover);
       box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
+    }
+
+    .field input[readonly] {
+      opacity: 0.8;
     }
 
     .field small {
@@ -405,6 +414,54 @@
       font-weight: 700;
     }
 
+    /* ===== Landing / Login ===== */
+    body.locked {
+      padding-bottom: 0;
+    }
+
+    body.locked header,
+    body.locked main,
+    body.locked .footer-bar {
+      display: none !important;
+    }
+
+    body:not(.locked) #loginScreen {
+      display: none;
+    }
+
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #loginScreen .card {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    #loginScreen h1 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+    }
+
+    #loginScreen p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    #loginMsg {
+      min-height: 20px;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      color: var(--no-text);
+    }
+
     @media (max-width: 540px) {
       .item-row {
         flex-direction: column;
@@ -476,7 +533,27 @@
     }
   </style>
 </head>
-<body>
+<body class="locked">
+
+  <!-- Landing page: ตรวจรหัสพนักงานก่อนเข้าใช้งาน -->
+  <div id="loginScreen">
+    <div class="card">
+      <h1>Tinidee Standards Checklist</h1>
+      <p>กรุณากรอกรหัสพนักงานเพื่อเข้าใช้งาน</p>
+      <div class="field">
+        <input
+          id="loginInput"
+          type="text"
+          placeholder="รหัสพนักงาน"
+          autocomplete="off"
+          onkeydown="if (event.key === 'Enter') doLogin()"
+        />
+      </div>
+      <div id="loginMsg"></div>
+      <button type="button" class="primary" id="loginBtn" onclick="doLogin()" style="width:100%">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <h1>Tinidee Standards Checklist</h1>
@@ -486,6 +563,7 @@
       <button type="button" id="tabInspectBtn" class="active-tab" onclick="switchView('inspect')">หน้าตรวจเช็ก</button>
       <button type="button" id="tabReportBtn" onclick="switchView('report')">รายงาน</button>
       <button type="button" onclick="loadMasterData()">รีเฟรชข้อมูล</button>
+      <button type="button" onclick="logout()">ออกจากระบบ</button>
     </div>
   </header>
 
@@ -580,7 +658,7 @@
   </main>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqQdiOvMPBMjhdY3HaUR6F-CWDoCIop7jzKjD6vLbGuktF_EzHT5cVXtAMvBQIhTjK/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr3UKoL0QJCbN-RJSIdpg_qdhtFJXwC5Hean12OQZ4KoT6FdhZBve7U6xRhGl9Twk4/exec";
 
     const SECTIONS = [
       {
@@ -676,7 +754,75 @@
     let currentFilter = "all";
     let validEmployees = [];
     let validRooms = [];
+    let currentEmp = sessionStorage.getItem("tinidee_emp") || "";
 
+    /* ===== Login ===== */
+    async function verifyEmp(id) {
+      const res = await fetch(`${SCRIPT_URL}?action=login&emp=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      return data.status === "success" && data.valid === true;
+    }
+
+    async function doLogin() {
+      const id = document.getElementById("loginInput").value.trim();
+      const msg = document.getElementById("loginMsg");
+      const btn = document.getElementById("loginBtn");
+
+      if (!id) {
+        msg.textContent = "กรุณากรอกรหัสพนักงาน";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = "var(--muted)";
+      msg.textContent = "กำลังตรวจสอบ...";
+
+      try {
+        if (await verifyEmp(id)) {
+          enterApp(id);
+        } else {
+          msg.style.color = "var(--no-text)";
+          msg.textContent = "ไม่พบรหัสพนักงานนี้ในระบบ";
+        }
+      } catch (err) {
+        msg.style.color = "var(--no-text)";
+        msg.textContent = "เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function enterApp(id) {
+      currentEmp = id;
+      sessionStorage.setItem("tinidee_emp", id);
+      document.body.classList.remove("locked");
+      const el = document.getElementById("employeeIdInput");
+      el.value = id;
+      el.readOnly = true;
+      init();
+    }
+
+    function logout() {
+      sessionStorage.removeItem("tinidee_emp");
+      location.reload();
+    }
+
+    async function boot() {
+      if (!currentEmp) return;
+      try {
+        if (await verifyEmp(currentEmp)) {
+          enterApp(currentEmp);
+          return;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      sessionStorage.removeItem("tinidee_emp");
+      currentEmp = "";
+    }
+
+    /* ===== App ===== */
     function init() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -785,7 +931,7 @@
       const done = ALL_ITEMS.filter(item => Boolean(answers[item])).length;
       const issues = ALL_ITEMS.filter(item => answers[item] === "No" || answers[item] === "Poor").length;
       document.getElementById("progressSummary").textContent =
-        `ตรวจแล้ว ${done} / ${ALL_ITEMS.length} ข้อ • ปัญหา 0 ข้อ`.replace("0 ข้อ", `${issues} ข้อ`);
+        `ตรวจแล้ว ${done} / ${ALL_ITEMS.length} ข้อ • ปัญหา ${issues} ข้อ`;
     }
 
     async function loadMasterData() {
@@ -794,7 +940,7 @@
       document.getElementById("statusBanner").textContent = "กำลังซิงก์ข้อมูล...";
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=master`);
+        const res = await fetch(`${SCRIPT_URL}?action=master&emp=${encodeURIComponent(currentEmp)}`);
         const data = await res.json();
         if (data.status !== "success") {
           throw new Error(data.message || "โหลดข้อมูลไม่สำเร็จ");
@@ -836,7 +982,7 @@
 
     async function submitChecklist() {
       const dateVal = document.getElementById("checkDate").value;
-      const empVal = document.getElementById("employeeIdInput").value.trim();
+      const empVal = currentEmp;
       const roomVal = document.getElementById("roomInput").value.trim();
       const commentVal = document.getElementById("commentInput").value.trim();
 
@@ -845,11 +991,7 @@
         return;
       }
       if (!empVal) {
-        alert("กรุณากรอกหรือเลือกรหัสพนักงาน");
-        return;
-      }
-      if (validEmployees.length > 0 && !validEmployees.includes(empVal)) {
-        alert("ไม่พบรหัสพนักงานนี้ในระบบ");
+        alert("กรุณาเข้าสู่ระบบด้วยรหัสพนักงาน");
         return;
       }
       if (!roomVal) {
@@ -867,6 +1009,7 @@
         employeeId: empVal,
         checkedBy: empVal,
         items: answers,
+        itemOrder: ALL_ITEMS,
         comment: commentVal
       };
 
@@ -908,7 +1051,9 @@
       wrapEl.innerHTML = "";
 
       try {
-        const res = await fetch(`${SCRIPT_URL}?action=report&date=${encodeURIComponent(dateVal)}`);
+        const res = await fetch(
+          `${SCRIPT_URL}?action=report&date=${encodeURIComponent(dateVal)}&emp=${encodeURIComponent(currentEmp)}`
+        );
         const data = await res.json();
         if (data.status !== "success") {
           throw new Error(data.message || "โหลดรายงานไม่สำเร็จ");
@@ -972,7 +1117,7 @@
       }
     }
 
-    init();
+    boot();
   </script>
 </body>
 </html>
