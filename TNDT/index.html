@@ -2,58 +2,78 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
   <title>Tinidee Standards Checklist</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #0f766e;
-      --primary-hover: #0d9488;
-      --yes-bg: #dcfce7;
-      --yes-text: #166534;
-      --no-bg: #fee2e2;
-      --no-text: #991b1b;
-      --poor-bg: #fef3c7;
-      --poor-text: #92400e;
+      --bg: #090d16;
+      --bg-elevated: rgba(17, 24, 39, 0.86);
+      --card: rgba(20, 27, 45, 0.88);
+      --card-hover: rgba(27, 36, 59, 0.96);
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --accent: #14b8a6;
+      --accent-hover: #2dd4bf;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --yes-bg: rgba(34, 197, 94, 0.18);
+      --yes-text: #4ade80;
+      --yes-border: rgba(74, 222, 128, 0.45);
+      --no-bg: rgba(239, 68, 68, 0.18);
+      --no-text: #f87171;
+      --no-border: rgba(248, 113, 113, 0.45);
+      --poor-bg: rgba(245, 158, 11, 0.18);
+      --poor-text: #fbbf24;
+      --poor-border: rgba(251, 191, 36, 0.45);
+      --radius: 16px;
+      --radius-sm: 12px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(20, 184, 166, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.1), transparent 38%),
+        var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      min-height: 100vh;
+      padding-bottom: 104px;
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--card);
+      z-index: 30;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .brand p {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
+      margin: 3px 0 0;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
@@ -61,76 +81,105 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     button {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: rgba(30, 41, 59, 0.75);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      min-height: 38px;
     }
 
-    button:hover { background: #f9fafb; }
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:hover {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: var(--border-strong);
+    }
 
     button.active-tab {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(45, 212, 191, 0.5);
     }
 
     button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #041312;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(20, 184, 166, 0.25);
     }
 
-    button.primary:hover { background: var(--primary-hover); }
+    button.primary:hover {
+      background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+    }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 16px auto;
       padding: 0 14px;
     }
 
     .card {
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
 
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
     }
 
     .field label {
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
-      margin-bottom: 5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
     }
 
     .field input,
     .field textarea {
       width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.92rem;
+      padding: 11px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
       font-family: inherit;
+      background: rgba(10, 15, 28, 0.85);
+      color: var(--text);
+      min-height: 44px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
     }
 
     .field small {
       display: block;
-      margin-top: 4px;
-      font-size: 0.75rem;
+      margin-top: 5px;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
@@ -138,49 +187,63 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .filter-group {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .filter-btn.active {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(12, 18, 32, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .section-title {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
-      margin: 0 0 10px;
-      padding-bottom: 6px;
+      margin: 0 0 8px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      color: #e2e8f0;
     }
 
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 4px;
-      border-bottom: 1px dashed #eceff3;
+      gap: 12px;
+      padding: 10px 4px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
     }
 
-    .item-row:last-child { border-bottom: none; }
+    .item-row:last-child {
+      border-bottom: none;
+    }
 
     .item-label {
       font-size: 0.9rem;
-      line-height: 1.35;
+      line-height: 1.4;
       flex: 1;
+      color: #e5e7eb;
     }
 
     .choice-group {
@@ -190,31 +253,33 @@
     }
 
     .choice-btn {
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 0.8rem;
+      min-width: 54px;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
       font-weight: 700;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: #374151;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
     }
 
     .choice-btn.active-yes {
       background: var(--yes-bg);
       color: var(--yes-text);
-      border-color: #86efac;
+      border-color: var(--yes-border);
     }
 
     .choice-btn.active-no {
       background: var(--no-bg);
       color: var(--no-text);
-      border-color: #fca5a5;
+      border-color: var(--no-border);
     }
 
     .choice-btn.active-poor {
       background: var(--poor-bg);
       color: var(--poor-text);
-      border-color: #fcd34d;
+      border-color: var(--poor-border);
     }
 
     .footer-bar {
@@ -222,99 +287,194 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--card);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      z-index: 20;
+      gap: 12px;
+      z-index: 30;
     }
 
     .summary-text {
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      font-weight: 500;
     }
 
+    /* Report & A4 Layout */
     .report-controls {
       display: flex;
       align-items: flex-end;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      color: #111827;
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .a4-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #111827;
+    }
+
+    .a4-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .a4-meta {
+      font-size: 0.82rem;
+      color: #4b5563;
     }
 
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
     }
 
-    table.matrix-table {
+    table.a4-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      min-width: 600px;
+      font-size: 0.78rem;
+      color: #111827;
     }
 
-    table.matrix-table th,
-    table.matrix-table td {
-      border: 1px solid var(--border);
-      padding: 7px 10px;
+    table.a4-table th,
+    table.a4-table td {
+      border: 1px solid #374151;
+      padding: 5px 6px;
       text-align: center;
-      white-space: nowrap;
+      line-height: 1.25;
     }
 
-    table.matrix-table th {
-      background: #f9fafb;
-      font-weight: 700;
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-
-    table.matrix-table th.topic-col,
-    table.matrix-table td.topic-col {
-      text-align: left;
-      position: sticky;
-      left: 0;
-      background: #fff;
-      z-index: 4;
-      min-width: 240px;
-      font-weight: 600;
-    }
-
-    table.matrix-table th.topic-col {
+    table.a4-table th {
       background: #f3f4f6;
-      z-index: 6;
+      font-weight: 700;
+    }
+
+    table.a4-table th.topic-col,
+    table.a4-table td.topic-col {
+      text-align: left;
+      font-weight: 600;
+      min-width: 210px;
+      background: #ffffff;
+    }
+
+    table.a4-table th.topic-col {
+      background: #f3f4f6;
     }
 
     .sub-header {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 500;
-      color: var(--muted);
-      margin-top: 2px;
+      color: #4b5563;
+      margin-top: 1px;
     }
 
     .badge-yes {
-      background: var(--yes-bg);
-      color: var(--yes-text);
+      background: #dcfce7;
+      color: #166534;
       font-weight: 700;
     }
 
     .badge-no {
-      background: var(--no-bg);
-      color: var(--no-text);
+      background: #fee2e2;
+      color: #991b1b;
       font-weight: 700;
     }
 
     .badge-poor {
-      background: var(--poor-bg);
-      color: var(--poor-text);
+      background: #fef3c7;
+      color: #92400e;
       font-weight: 700;
+    }
+
+    @media (max-width: 540px) {
+      .item-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .choice-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+        padding-bottom: 0;
+      }
+
+      header,
+      .footer-bar,
+      .no-print {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .card {
+        background: #ffffff;
+        border: none;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .a4-sheet {
+        border: none;
+        padding: 0;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+
+      table.a4-table {
+        font-size: 7.5pt;
+      }
+
+      table.a4-table th,
+      table.a4-table td {
+        padding: 2.5px 4px;
+      }
+
+      table.a4-table th.topic-col,
+      table.a4-table td.topic-col {
+        min-width: auto;
+        white-space: nowrap;
+      }
     }
   </style>
 </head>
@@ -322,12 +482,12 @@
   <header>
     <div class="brand">
       <h1>Tinidee Standards Checklist</h1>
-      <p id="statusBanner">กำลังเชื่อมต่อ Google Sheet...</p>
+      <p id="statusBanner">กำลังเชื่อมต่อระบบ...</p>
     </div>
     <div class="header-actions">
       <button type="button" id="tabInspectBtn" class="active-tab" onclick="switchView('inspect')">หน้าตรวจเช็ก</button>
-      <button type="button" id="tabReportBtn" onclick="switchView('report')">หน้ารายงาน</button>
-      <button type="button" onclick="loadMasterData()">รีเฟรช DATA</button>
+      <button type="button" id="tabReportBtn" onclick="switchView('report')">รายงาน</button>
+      <button type="button" onclick="loadMasterData()">รีเฟรชข้อมูล</button>
     </div>
   </header>
 
@@ -338,7 +498,7 @@
         <div class="field">
           <label for="checkDate">วันที่ตรวจ</label>
           <input id="checkDate" type="date" required />
-          <small>แยกบันทึกตามแท็บเดือน (YYYY-MM)</small>
+          <small>ระบบจัดเก็บแยกตามเดือนอัตโนมัติ</small>
         </div>
 
         <div class="field">
@@ -347,7 +507,7 @@
             id="employeeIdInput"
             type="text"
             list="employeeList"
-            placeholder="พิมพ์หรือเลือกรหัสพนักงาน (DATA!A:A)"
+            placeholder="พิมพ์หรือเลือกรหัสพนักงาน"
             autocomplete="off"
             required
           />
@@ -361,7 +521,7 @@
             id="roomInput"
             type="text"
             list="roomList"
-            placeholder="พิมพ์ค้นหาหรือเลือกเลขห้อง (DATA!B:B)"
+            placeholder="พิมพ์ค้นหาหรือเลือกหมายเลขห้อง"
             autocomplete="off"
             required
           />
@@ -395,24 +555,29 @@
 
     <div class="footer-bar">
       <div class="summary-text" id="progressSummary">ตรวจแล้ว 0 / 60 ข้อ • ปัญหา 0 ข้อ</div>
-      <button type="button" class="primary" id="submitBtn" onclick="submitChecklist()">บันทึกลง Google Sheet</button>
+      <button type="button" class="primary" id="submitBtn" onclick="submitChecklist()">บันทึกข้อมูล</button>
     </div>
   </main>
 
-  <!-- หน้ารายงาน: หัวข้อเป็นแถว / หมายเลขห้องเป็นคอลัมน์ -->
+  <!-- หน้ารายงานรูปแบบตารางสำหรับพิมพ์ A4 -->
   <main class="container" id="reportView" style="display:none;">
     <section class="card">
-      <div class="report-controls">
+      <div class="report-controls no-print">
         <div class="field" style="min-width:210px;">
           <label for="reportDate">เลือกวันที่แสดงผลรายงาน</label>
           <input id="reportDate" type="date" onchange="loadReport()" />
         </div>
         <button type="button" class="primary" onclick="loadReport()">ดูรายงาน</button>
+        <button type="button" onclick="window.print()">พิมพ์ / บันทึก A4</button>
       </div>
-      <div id="reportSummary" style="font-size:0.85rem;color:#6b7280;margin-bottom:10px;">
-        เลือกวันที่เพื่อแสดงตารางสรุปแต่ละหัวข้อเทียบกับหมายเลขห้อง
+
+      <div class="a4-sheet">
+        <div class="a4-header">
+          <h2 class="a4-title">Tinidee Standards Checklist — Daily Room Report (A4)</h2>
+          <div class="a4-meta" id="reportSummary">เลือกวันที่เพื่อแสดงตารางรายงาน</div>
+        </div>
+        <div class="table-wrap" id="reportTableWrap"></div>
       </div>
-      <div class="table-wrap" id="reportTableWrap"></div>
     </section>
   </main>
 
@@ -556,11 +721,11 @@
         if (visibleItems.length === 0) return;
 
         const block = document.createElement("div");
-        block.style.marginBottom = "18px";
+        block.className = "section-block";
 
         const heading = document.createElement("h3");
         heading.className = "section-title";
-        heading.innerHTML = `<span>${section.title}</span><span style="font-size:0.78rem;color:#6b7280;">${visibleItems.length} รายการ</span>`;
+        heading.innerHTML = `<span>${section.title}</span><span style="font-size:0.78rem;color:#94a3b8;">${visibleItems.length} รายการ</span>`;
         block.appendChild(heading);
 
         visibleItems.forEach(item => {
@@ -628,7 +793,7 @@
     async function loadMasterData() {
       document.getElementById("empHint").textContent = "กำลังโหลดรหัสพนักงาน...";
       document.getElementById("roomHint").textContent = "กำลังโหลดหมายเลขห้อง...";
-      document.getElementById("statusBanner").textContent = "กำลังโหลดข้อมูลจาก Google Sheet...";
+      document.getElementById("statusBanner").textContent = "กำลังซิงก์ข้อมูล...";
 
       try {
         const res = await fetch(`${SCRIPT_URL}?action=master`);
@@ -648,13 +813,13 @@
           .map(room => `<option value="${escapeAttr(room)}"></option>`)
           .join("");
 
-        document.getElementById("empHint").textContent = `โหลดแล้ว ${validEmployees.length} รหัสจาก DATA!A:A`;
-        document.getElementById("roomHint").textContent = `โหลดแล้ว ${validRooms.length} ห้องจาก DATA!B:B`;
-        document.getElementById("statusBanner").textContent = "เชื่อมต่อ Google Sheet สำเร็จ • แยกชีตตามเดือน";
+        document.getElementById("empHint").textContent = `พร้อมใช้งาน ${validEmployees.length} รหัส`;
+        document.getElementById("roomHint").textContent = `พร้อมใช้งาน ${validRooms.length} ห้อง`;
+        document.getElementById("statusBanner").textContent = "เชื่อมต่อพร้อมใช้งาน • แยกรายงานรายเดือน";
       } catch (err) {
         document.getElementById("empHint").textContent = "โหลดข้อมูลไม่สำเร็จ";
-        document.getElementById("roomHint").textContent = "ตรวจสอบสิทธิ์ Deploy เป็น Anyone";
-        document.getElementById("statusBanner").textContent = "เชื่อมต่อ Google Sheet ไม่สำเร็จ";
+        document.getElementById("roomHint").textContent = "ตรวจสอบการเชื่อมต่อเครือข่าย";
+        document.getElementById("statusBanner").textContent = "เชื่อมต่อไม่สำเร็จ";
         console.error(err);
       }
     }
@@ -686,7 +851,7 @@
         return;
       }
       if (validEmployees.length > 0 && !validEmployees.includes(empVal)) {
-        alert("ไม่พบรหัสพนักงานนี้ในชีต DATA!A:A");
+        alert("ไม่พบรหัสพนักงานนี้ในระบบ");
         return;
       }
       if (!roomVal) {
@@ -694,7 +859,7 @@
         return;
       }
       if (validRooms.length > 0 && !validRooms.includes(roomVal)) {
-        alert("ไม่พบหมายเลขห้องนี้ในชีต DATA!B:B");
+        alert("ไม่พบหมายเลขห้องนี้ในระบบ");
         return;
       }
 
@@ -720,15 +885,15 @@
         if (result.status !== "success") {
           throw new Error(result.message || "บันทึกไม่สำเร็จ");
         }
-        alert(`บันทึกสำเร็จลงชีต "${result.sheet}" โดยรหัสพนักงาน ${result.checkedBy}`);
+        alert(`บันทึกสำเร็จ (${result.sheet}) โดยรหัสพนักงาน ${result.checkedBy}`);
         document.getElementById("roomInput").value = "";
         document.getElementById("commentInput").value = "";
         clearAll();
       } catch (err) {
-        alert("ส่งข้อมูลเข้า Google Sheet ไม่สำเร็จ: " + err.message);
+        alert("บันทึกไม่สำเร็จ: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "บันทึกลง Google Sheet";
+        btn.textContent = "บันทึกข้อมูล";
       }
     }
 
@@ -741,7 +906,7 @@
 
       const summaryEl = document.getElementById("reportSummary");
       const wrapEl = document.getElementById("reportTableWrap");
-      summaryEl.textContent = `กำลังโหลดข้อมูลรายงานวันที่ ${dateVal}...`;
+      summaryEl.textContent = `กำลังโหลดรายงานวันที่ ${dateVal}...`;
       wrapEl.innerHTML = "";
 
       try {
@@ -753,8 +918,8 @@
 
         const records = data.records || [];
         if (records.length === 0) {
-          summaryEl.textContent = `วันที่ ${dateVal}: ไม่พบข้อมูลการตรวจห้อง`;
-          wrapEl.innerHTML = `<div style="padding:18px;color:#6b7280;">ไม่มีข้อมูลการตรวจในวันที่เลือก</div>`;
+          summaryEl.textContent = `วันที่ ${dateVal} • ไม่พบข้อมูลการตรวจ`;
+          wrapEl.innerHTML = `<div style="padding:16px;color:#6b7280;">ไม่มีข้อมูลการตรวจในวันที่เลือก</div>`;
           return;
         }
 
@@ -766,10 +931,10 @@
         });
 
         const rooms = Array.from(roomMap.keys());
-        summaryEl.textContent = `วันที่ ${dateVal} (ชีต ${data.sheet}) • จำนวนห้องที่ตรวจ: ${rooms.length} ห้อง`;
+        summaryEl.textContent = `วันที่: ${dateVal} | จำนวนห้องที่ตรวจ: ${rooms.length} ห้อง`;
 
-        let html = `<table class="matrix-table"><thead><tr>`;
-        html += `<th class="topic-col">หัวข้อตรวจ (60 รายการ)</th>`;
+        let html = `<table class="a4-table"><thead><tr>`;
+        html += `<th class="topic-col">รายการหัวข้อตรวจ (60 ข้อ)</th>`;
         rooms.forEach(room => {
           const rec = roomMap.get(room);
           html += `<th>ห้อง ${escapeHtml(room)}<span class="sub-header">ผู้ตรวจ: ${escapeHtml(rec.checkedBy || "-")}</span></th>`;
@@ -801,7 +966,7 @@
         wrapEl.innerHTML = html;
       } catch (err) {
         summaryEl.textContent = "โหลดรายงานไม่สำเร็จ";
-        wrapEl.innerHTML = `<div style="padding:18px;color:#991b1b;">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
+        wrapEl.innerHTML = `<div style="padding:16px;color:#991b1b;">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
       }
     }
 
