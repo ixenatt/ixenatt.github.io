@@ -449,6 +449,14 @@
     .monthly-ranking-row { display:grid; grid-template-columns:minmax(130px,1fr) 2fr 65px; gap:10px; align-items:center; margin:8px 0; color:#111827; font-size:.78rem; }
     .ranking-track { height:12px; background:#e5e7eb; border-radius:20px; overflow:hidden; }
     .ranking-fill { height:100%; background:#dc6b24; border-radius:20px; }
+    .ranking-fill.fill-no { background:#dc2626; } .ranking-fill.fill-poor { background:#f59e0b; }
+    .ranking-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .ranking-sub { font-weight:700; font-size:.82rem; margin-bottom:4px; }
+    .ranking-sub.no { color:#b91c1c; } .ranking-sub.poor { color:#b45309; }
+    .room-detail { text-align:left !important; font-size:.72rem; line-height:1.5; }
+    .room-detail .tag-no { color:#b91c1c; font-weight:700; } .room-detail .tag-poor { color:#b45309; font-weight:700; }
+    .num-no { color:#b91c1c; font-weight:700; } .num-poor { color:#b45309; font-weight:700; }
+    @media(max-width:650px){ .ranking-grid { grid-template-columns:1fr; } }
     .monthly-remarks { color:#374151; font-size:.82rem; line-height:1.6; }
     .monthly-remarks ul { margin:5px 0; padding-left:20px; }
     .monthly-empty { color:#6b7280; padding:14px; grid-column:1/-1; }
@@ -576,7 +584,52 @@
         white-space: nowrap;
       }
     }
-  </style>
+  
+    /* ===== Two-round workflow ===== */
+    .round-switch { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .round-switch button { flex:1; min-width:150px; }
+    .round-note { font-size:0.82rem; color:var(--muted); line-height:1.5; }
+    .tag { display:inline-block; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; border:1px solid transparent; white-space:nowrap; }
+    .tag-no { background:var(--no-bg); color:var(--no-text); border-color:var(--no-border); }
+    .tag-poor { background:var(--poor-bg); color:var(--poor-text); border-color:var(--poor-border); }
+    .tag-yes { background:var(--yes-bg); color:var(--yes-text); border-color:var(--yes-border); }
+    .refill-room { margin-bottom:14px; padding:12px 14px; border-radius:var(--radius-sm); background:rgba(12,18,32,0.55); border:1px solid rgba(148,163,184,0.1); }
+    .refill-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .refill-item { display:flex; align-items:center; gap:10px; padding:10px 4px; border-bottom:1px dashed rgba(148,163,184,0.12); cursor:pointer; }
+    .refill-item input { width:20px; height:20px; flex:none; }
+    .refill-item.done { opacity:0.65; }
+    .refill-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+
+    /* ===== Rooms home + refill report ===== */
+    .room-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin-top:12px; }
+    .room-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:10px 4px; min-height:64px; text-align:center; }
+    .room-tile strong { font-size:1.02rem; }
+    .room-tile small { font-size:0.66rem; line-height:1.25; min-height:1em; }
+    .room-tile.st-wait { background:var(--poor-bg); color:var(--poor-text); border-color:var(--poor-border); }
+    .room-tile.st-done { background:var(--yes-bg); color:var(--yes-text); border-color:var(--yes-border); }
+    .room-tile.st-wait:hover { background:var(--poor-bg); }
+    .room-tile.st-done:hover { background:var(--yes-bg); }
+    .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:0.78rem; color:var(--muted); margin-bottom:6px; }
+    .legend i { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:5px; vertical-align:-1px; border:1px solid var(--border); }
+    .modal { position:fixed; inset:0; background:rgba(2,6,23,0.8); z-index:1000; display:flex; align-items:flex-start; justify-content:center; padding:10px; overflow:auto; }
+    .modal-box { width:100%; max-width:760px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; }
+    .modal-actions { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+    .modal-actions .spacer { flex:1; }
+    .refill-sheet { background:#fff; color:#111827; width:100%; max-width:720px; margin:0 auto; padding:22px 22px 18px; font-family:inherit; box-sizing:border-box; }
+    .refill-sheet .rs-title { font-size:1.35rem; font-weight:800; }
+    .refill-sheet .rs-sub { font-size:0.8rem; color:#6b7280; margin-bottom:10px; }
+    .refill-sheet .rs-meta { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:0.82rem; margin-bottom:12px; padding:8px 10px; background:#f3f4f6; border-radius:6px; }
+    .refill-sheet table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    .refill-sheet th, .refill-sheet td { border:1px solid #d1d5db; padding:6px 8px; text-align:left; vertical-align:middle; }
+    .refill-sheet th { background:#e5e7eb; }
+    .refill-sheet td.rs-room { font-weight:800; text-align:center; width:64px; background:#f9fafb; }
+    .refill-sheet td.rs-chk { width:70px; text-align:center; font-size:1.1rem; }
+    .refill-sheet .rs-no { color:#b91c1c; font-weight:700; }
+    .refill-sheet .rs-poor { color:#b45309; font-weight:700; }
+    .refill-sheet .rs-sign { display:flex; gap:14px; margin-top:26px; font-size:0.78rem; color:#374151; }
+    .refill-sheet .rs-sign div { flex:1; border-top:1px solid #6b7280; padding-top:4px; text-align:center; }
+    #toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#0f172a; color:#e2e8f0; border:1px solid var(--border-strong); padding:10px 16px; border-radius:999px; font-size:0.86rem; z-index:1100; display:none; max-width:90vw; text-align:center; }
+</style>
 </head>
 <body class="locked">
 
@@ -605,7 +658,9 @@
       <p id="statusBanner">กำลังเชื่อมต่อระบบ...</p>
     </div>
     <div class="header-actions nav-actions">
-      <button type="button" id="tabInspectBtn" class="active-tab" onclick="switchView('inspect')" title="Check List" aria-label="Check List"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Check List</span></button>
+      <button type="button" id="tabRoomsBtn" class="active-tab" onclick="switchView('rooms')" title="Rooms" aria-label="Rooms"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span class="lbl">Rooms</span></button>
+      <button type="button" id="tabInspectBtn" onclick="switchView('inspect')" title="Check List" aria-label="Check List"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="lbl">Check List</span></button>
+      <button type="button" id="tabRefillBtn" onclick="switchView('refill')" title="Refill" aria-label="Refill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg><span class="lbl">Refill</span></button>
       <button type="button" id="tabReportBtn" onclick="switchView('report')" title="Report" aria-label="Report"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg><span class="lbl">Report</span></button>
       <button type="button" id="tabMonthlyBtn" onclick="switchView('monthly')" title="Analytics" aria-label="Analytics"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span class="lbl">Analytics</span></button>
       <button type="button" onclick="loadMasterData()" title="Refresh" aria-label="Refresh"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span class="lbl">Refresh</span></button>
@@ -614,7 +669,35 @@
   </header>
 
   <!-- หน้าตรวจเช็ก -->
-  <main class="container" id="inspectView">
+  <!-- หน้าแรก: รายชื่อห้อง + สถานะรายวัน -->
+  <main class="container" id="roomsView">
+    <section class="card">
+      <div class="toolbar">
+        <div class="field" style="min-width:180px;margin:0;">
+          <label for="roomsDate">วันที่</label>
+          <input id="roomsDate" type="date" onchange="loadRooms()" />
+        </div>
+        <div class="header-actions"><button type="button" onclick="loadRooms()">รีเฟรช</button></div>
+      </div>
+      <div class="legend">
+        <span><i></i>ยังไม่ตรวจ</span>
+        <span><i style="background:var(--poor-bg);border-color:var(--poor-border)"></i>ผ่านรอบ 1 • รอตรวจครั้งที่ 2</span>
+        <span><i style="background:var(--yes-bg);border-color:var(--yes-border)"></i>ตรวจเสร็จ</span>
+      </div>
+      <div class="round-note" id="roomsSummary"></div>
+      <div class="room-grid" id="roomGrid"></div>
+    </section>
+  </main>
+
+  <main class="container" id="inspectView" style="display:none;">
+    <section class="card">
+      <div class="round-switch">
+        <button type="button" id="round1Btn" class="active-tab" onclick="setRound(1)">ครั้งที่ 1 • ตรวจทั้งห้อง</button>
+        <button type="button" id="round2Btn" onclick="setRound(2)">ครั้งที่ 2 • ตรวจซ้ำหลังเติมของ</button>
+      </div>
+      <div class="round-note" id="roundNote"></div>
+    </section>
+
     <section class="card">
       <div class="meta-grid">
         <div class="field">
@@ -681,6 +764,21 @@
     </div>
   </main>
 
+  <!-- หน้าเติมของ (หลังตรวจครั้งที่ 1) -->
+  <main class="container" id="refillView" style="display:none;">
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <strong>รายการที่ต้องเติมของ</strong>
+          <div class="round-note" id="refillSummary"></div>
+          <div class="round-note">No = ขาด • Poor = สูญหาย</div>
+        </div>
+        <div class="header-actions"><button type="button" class="primary" onclick="refillReportAll()">ออกรายงานเติมของ (ทั้งหมด)</button><button type="button" onclick="loadRefill()">รีเฟรช</button></div>
+      </div>
+      <div id="refillWrap"></div>
+    </section>
+  </main>
+
   <!-- หน้ารายงานรูปแบบตารางสำหรับพิมพ์ A4 -->
   <main class="container" id="reportView" style="display:none;">
     <section class="card">
@@ -736,7 +834,9 @@
       <div class="table-wrap" id="monthlySectionWrap"></div>
       <div class="monthly-section-title">Equipment Performance — รายละเอียดอุปกรณ์</div>
       <div class="table-wrap" id="monthlyEquipmentWrap"></div>
-      <div class="monthly-section-title">Problem Ranking — รายการที่พบ No / Poor สูงสุด</div>
+      <div class="monthly-section-title">Room Analysis — วิเคราะห์ตามห้อง</div>
+      <div class="table-wrap" id="monthlyRoomWrap"></div>
+      <div class="monthly-section-title">Problem Ranking — แยก No / Poor</div>
       <div id="monthlyRanking"></div>
       <div class="monthly-section-title">Management Remarks</div>
       <div id="monthlyRemarks" class="monthly-remarks">ยังไม่มีข้อมูล</div>
@@ -744,9 +844,25 @@
     </section>
   </main>
 
+  <div id="reportModal" class="modal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-actions">
+        <button type="button" class="primary" onclick="downloadRefill('png')">PNG</button>
+        <button type="button" class="primary" onclick="downloadRefill('jpg')">JPG</button>
+        <button type="button" class="primary" onclick="downloadRefill('pdf')">PDF</button>
+        <span class="spacer"></span>
+        <button type="button" onclick="closeRefillReport()">ปิด</button>
+      </div>
+      <div id="refillSheet" class="refill-sheet"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWs7oEKv5bOc4iwHpAJ0BLPB5-iK1IK-63e_EDh8dXAEW_pUjwBeJMKhhAZBrvgW9_/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQu33_Bnqk8liQwwjw_mE5rp-YB5ypeTB5ENJOAgSYK8US-v4lIPzqEdSgSx2pCTs/exec";
 
     const SECTIONS = [
       {
@@ -844,6 +960,19 @@
     let validRooms = [];
     let currentEmp = sessionStorage.getItem("tinidee_emp") || "";
 
+    /* ===== Two-round state ===== */
+    const STATUS_TH = { No: "ขาด", Poor: "สูญหาย" };
+    const ROUND_NOTES = {
+      1: "ตรวจทุกข้อ • No = ขาด, Poor = สูญหาย — รายการ No/Poor จะส่งไปที่แท็บ Refill ให้พนักงานเติมของ",
+      2: "ตรวจซ้ำเฉพาะรายการที่ค้างจากรอบแรก ทุกข้อตั้งเป็น Yes ให้อัตโนมัติ กดยืนยันได้เลย (ถ้าข้อไหนยังไม่ผ่านให้แก้เป็น No/Poor)"
+    };
+    let currentRound = 1;
+    let roundItemMap = {};
+    let round2Msg = "เลือกห้องเพื่อดูรายการที่ต้องตรวจซ้ำ";
+    let lastRound2Room = "";
+    let pendingAll = [];
+    const activeItems = () => currentRound === 2 ? Object.keys(roundItemMap) : ALL_ITEMS;
+
     /* ===== Login ===== */
     async function verifyEmp(id) {
       const res = await fetch(`${SCRIPT_URL}?action=login&emp=${encodeURIComponent(id)}`);
@@ -920,23 +1049,37 @@
 
       document.getElementById("checkDate").value = todayStr;
       document.getElementById("reportDate").value = todayStr;
+      document.getElementById("roomsDate").value = todayStr;
       document.getElementById("monthlyMonth").value = `${yyyy}-${mm}`;
+
+      document.getElementById("roundNote").textContent = ROUND_NOTES[1];
+      const roomEl = document.getElementById("roomInput");
+      roomEl.addEventListener("change", () => onRoomChange());
+      roomEl.addEventListener("input", () => {
+        if (currentRound === 2 && validRooms.includes(roomEl.value.trim())) onRoomChange();
+      });
 
       renderChecklist();
       updateSummary();
-      loadMasterData();
+      switchView("rooms");
     }
 
     function switchView(viewName) {
       const isInspect = viewName === "inspect";
       const isReport = viewName === "report";
       document.getElementById("inspectView").style.display = isInspect ? "block" : "none";
+      document.getElementById("roomsView").style.display = viewName === "rooms" ? "block" : "none";
       document.getElementById("reportView").style.display = isReport ? "block" : "none";
+      document.getElementById("refillView").style.display = viewName === "refill" ? "block" : "none";
       document.getElementById("monthlyView").style.display = viewName === "monthly" ? "block" : "none";
       document.getElementById("tabInspectBtn").classList.toggle("active-tab", isInspect);
+      document.getElementById("tabRoomsBtn").classList.toggle("active-tab", viewName === "rooms");
       document.getElementById("tabReportBtn").classList.toggle("active-tab", isReport);
+      document.getElementById("tabRefillBtn").classList.toggle("active-tab", viewName === "refill");
       document.getElementById("tabMonthlyBtn").classList.toggle("active-tab", viewName === "monthly");
       if (isReport) loadReport();
+      if (viewName === "refill") loadRefill();
+      if (viewName === "rooms") loadRooms();
       if (viewName === "monthly") loadMonthlyAnalysis();
     }
 
@@ -944,9 +1087,15 @@
       const container = document.getElementById("checklistSections");
       container.innerHTML = "";
 
+      if (currentRound === 2 && Object.keys(roundItemMap).length === 0) {
+        container.innerHTML = `<div class="round-note" style="padding:12px 4px;">${escapeHtml(round2Msg)}</div>`;
+        return;
+      }
+
       SECTIONS.forEach(section => {
         const visibleItems = section.items.filter(item => {
           const val = answers[item];
+          if (currentRound === 2 && !roundItemMap[item]) return false;
           if (currentFilter === "unanswered") return !val;
           if (currentFilter === "issue") return val === "No" || val === "Poor";
           return true;
@@ -969,6 +1118,17 @@
           const label = document.createElement("div");
           label.className = "item-label";
           label.textContent = item;
+          if (currentRound === 2 && roundItemMap[item]) {
+            const info = roundItemMap[item];
+            const t1 = document.createElement("span");
+            t1.className = "tag " + (info.status === "No" ? "tag-no" : "tag-poor");
+            t1.textContent = STATUS_TH[info.status] || info.status;
+            label.appendChild(t1);
+            const t2 = document.createElement("span");
+            t2.className = "tag " + (info.refilled ? "tag-yes" : "tag-poor");
+            t2.textContent = info.refilled ? "เติมแล้ว" : "ยังไม่ยืนยันเติม";
+            label.appendChild(t2);
+          }
 
           const group = document.createElement("div");
           group.className = "choice-group";
@@ -1006,7 +1166,7 @@
     }
 
     function setAll(val) {
-      ALL_ITEMS.forEach(item => { answers[item] = val; });
+      activeItems().forEach(item => { answers[item] = val; });
       renderChecklist();
       updateSummary();
     }
@@ -1018,10 +1178,11 @@
     }
 
     function updateSummary() {
-      const done = ALL_ITEMS.filter(item => Boolean(answers[item])).length;
-      const issues = ALL_ITEMS.filter(item => answers[item] === "No" || answers[item] === "Poor").length;
+      const act = activeItems();
+      const done = act.filter(item => Boolean(answers[item])).length;
+      const issues = act.filter(item => answers[item] === "No" || answers[item] === "Poor").length;
       document.getElementById("progressSummary").textContent =
-        `ตรวจแล้ว ${done} / ${ALL_ITEMS.length} ข้อ • ปัญหา ${issues} ข้อ`;
+        `ตรวจแล้ว ${done} / ${act.length} ข้อ • ปัญหา ${issues} ข้อ`;
     }
 
     async function loadMasterData() {
@@ -1070,6 +1231,311 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* ===== Rooms home ===== */
+    let roomStatus = {};
+    const todayStr = () => {
+      const t = new Date();
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+
+    async function loadRooms() {
+      const date = document.getElementById("roomsDate").value;
+      const sum = document.getElementById("roomsSummary");
+      if (!date) return;
+      sum.textContent = "กำลังโหลดสถานะห้อง...";
+      try {
+        if (!validRooms.length) await loadMasterData();
+        const res = await fetch(`${SCRIPT_URL}?action=roomstatus&date=${encodeURIComponent(date)}&emp=${encodeURIComponent(currentEmp)}`);
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message || "โหลดสถานะไม่สำเร็จ");
+        roomStatus = data.rooms || {};
+        renderRooms();
+      } catch (err) {
+        sum.textContent = "โหลดสถานะไม่สำเร็จ: " + err.message;
+      }
+    }
+
+    function renderRooms() {
+      const rooms = validRooms.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      let waiting = 0, done = 0;
+      document.getElementById("roomGrid").innerHTML = rooms.map(room => {
+        const s = roomStatus[room];
+        let cls = "", cap = "";
+        if (s && s.state === "waiting") {
+          waiting++;
+          cls = "st-wait";
+          cap = s.refilled >= s.open ? "รอตรวจครั้งที่ 2" : (s.refilled ? `เติม ${s.refilled}/${s.open}` : `รอเติม ${s.open} ข้อ`);
+        } else if (s) {
+          done++;
+          cls = "st-done";
+          cap = s.round2 ? "ครบ 2 รอบ" : "ผ่านรอบ 1";
+        }
+        return `<button type="button" class="room-tile ${cls}" data-room="${escapeHtml(room)}" onclick="openRoom(this.dataset.room)"><strong>${escapeHtml(room)}</strong><small>${cap}</small></button>`;
+      }).join("");
+      document.getElementById("roomsSummary").textContent =
+        `ทั้งหมด ${rooms.length} ห้อง • รอตรวจครั้งที่ 2: ${waiting} • ตรวจเสร็จ: ${done} • ยังไม่ตรวจ: ${rooms.length - waiting - done}`;
+    }
+
+    function openRoom(room) {
+      const s = roomStatus[room];
+      if (s && s.state === "done" && !confirm(`ห้อง ${room} ตรวจเสร็จแล้ว ต้องการตรวจใหม่ (ครั้งที่ 1) อีกครั้งหรือไม่?`)) return;
+      document.getElementById("checkDate").value = document.getElementById("roomsDate").value;
+      document.getElementById("roomInput").value = room;
+      switchView("inspect");
+      setRound(s && s.state === "waiting" ? 2 : 1);
+    }
+
+    /* ===== Refill report (PNG / JPG / PDF) ===== */
+    let refillReportData = null;
+    let refillReportGoHome = false;
+
+    function sheetHTML(d) {
+      const total = d.rooms.reduce((a, r) => a + r.items.length, 0);
+      const now = new Date();
+      const p2 = n => String(n).padStart(2, "0");
+      const stamp = `${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+      const rows = d.rooms.map(r => r.items.map((it, i) => `<tr>
+        ${i === 0 ? `<td class="rs-room" rowspan="${r.items.length}">${escapeHtml(r.room)}</td>` : ""}
+        <td>${escapeHtml(it.item)}</td>
+        <td class="${it.status === "No" ? "rs-no" : "rs-poor"}">${STATUS_TH[it.status] || it.status} (${it.status})</td>
+        <td class="rs-chk">☐</td></tr>`).join("")).join("");
+      return `
+        <div class="rs-title">รายงานรายการที่ต้องเติมของ</div>
+        <div class="rs-sub">Tinidee Hideaway Tonsai Beach • Refill Request</div>
+        <div class="rs-meta">
+          <span>วันที่ตรวจ: <b>${escapeHtml(d.date)}</b></span>
+          <span>ผู้ออกรายงาน: <b>${escapeHtml(currentEmp)}</b></span>
+          <span><b>${d.rooms.length}</b> ห้อง • <b>${total}</b> รายการ</span>
+          <span>สถานะ: <b>รอตรวจครั้งที่ 2</b></span>
+          <span>ออกเมื่อ: ${stamp}</span>
+        </div>
+        <table><thead><tr><th>ห้อง</th><th>รายการที่ต้องเติม</th><th>สถานะ</th><th>เติมแล้ว</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="rs-sign"><div>ผู้ตรวจ</div><div>ผู้เติมของ (สำนักงาน)</div><div>ผู้ตรวจครั้งที่ 2</div></div>`;
+    }
+
+    function openRefillReport(rooms, date, tag, goHome) {
+      refillReportData = { rooms: rooms, date: date, tag: tag };
+      refillReportGoHome = !!goHome;
+      document.getElementById("refillSheet").innerHTML = sheetHTML(refillReportData);
+      document.getElementById("reportModal").style.display = "flex";
+    }
+
+    function closeRefillReport() {
+      document.getElementById("reportModal").style.display = "none";
+      if (refillReportGoHome) { refillReportGoHome = false; switchView("rooms"); }
+    }
+
+    function refillReportRoom(btn) {
+      const room = btn.closest(".refill-room").dataset.room;
+      const rows = pendingAll.filter(x => x.room === room && !x.refilled);
+      if (!rows.length) { alert("ห้องนี้ไม่มีรายการที่ยังไม่ได้เติม"); return; }
+      openRefillReport([{ room: room, items: rows.map(x => ({ item: x.item, status: x.status })) }], rows[0].date, "room-" + room, false);
+    }
+
+    function refillReportAll() {
+      const rows = pendingAll.filter(x => !x.refilled);
+      if (!rows.length) { alert("ไม่มีรายการที่ต้องเติมของ"); return; }
+      const byRoom = {};
+      rows.forEach(x => { (byRoom[x.room] = byRoom[x.room] || []).push({ item: x.item, status: x.status }); });
+      const rooms = Object.keys(byRoom).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(r => ({ room: r, items: byRoom[r] }));
+      openRefillReport(rooms, todayStr(), "ALL", false);
+    }
+
+    async function renderSheetCanvas() {
+      if (!window.html2canvas) throw new Error("โหลดไลบรารีสร้างภาพไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)");
+      const host = document.createElement("div");
+      host.className = "refill-sheet";
+      host.style.cssText = "position:fixed;left:-10000px;top:0;width:720px;max-width:720px;";
+      host.innerHTML = sheetHTML(refillReportData);
+      document.body.appendChild(host);
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        return await html2canvas(host, { scale: 2, backgroundColor: "#ffffff", windowWidth: 720 });
+      } finally {
+        host.remove();
+      }
+    }
+
+    async function downloadRefill(fmt) {
+      if (!refillReportData) return;
+      try {
+        const canvas = await renderSheetCanvas();
+        const base = `Refill_${refillReportData.date}_${refillReportData.tag}`;
+        if (fmt === "pdf") {
+          if (!window.jspdf) throw new Error("โหลดไลบรารี PDF ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)");
+          const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+          const margin = 10, imgW = 190, pageH = 277;
+          const pxPerMm = canvas.width / imgW;
+          const sliceH = Math.floor(pageH * pxPerMm);
+          let y = 0, first = true;
+          while (y < canvas.height) {
+            const hgt = Math.min(sliceH, canvas.height - y);
+            const part = document.createElement("canvas");
+            part.width = canvas.width;
+            part.height = hgt;
+            part.getContext("2d").drawImage(canvas, 0, y, canvas.width, hgt, 0, 0, canvas.width, hgt);
+            if (!first) pdf.addPage();
+            first = false;
+            pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, imgW, hgt / pxPerMm);
+            y += hgt;
+          }
+          pdf.save(base + ".pdf");
+        } else {
+          canvas.toBlob(blob => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `${base}.${fmt}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+          }, fmt === "jpg" ? "image/jpeg" : "image/png", 0.92);
+        }
+      } catch (err) {
+        alert("สร้างไฟล์ไม่สำเร็จ: " + err.message);
+      }
+    }
+
+    /* ===== Two-round workflow ===== */
+    function setRound(n) {
+      currentRound = n;
+      answers = {};
+      roundItemMap = {};
+      lastRound2Room = "";
+      round2Msg = "เลือกห้องเพื่อดูรายการที่ต้องตรวจซ้ำ";
+      document.getElementById("round1Btn").classList.toggle("active-tab", n === 1);
+      document.getElementById("round2Btn").classList.toggle("active-tab", n === 2);
+      document.getElementById("roundNote").textContent = ROUND_NOTES[n];
+      document.getElementById("submitBtn").textContent = n === 2 ? "ยืนยันผ่านการตรวจครั้งที่ 2" : "บันทึกข้อมูล";
+      renderChecklist();
+      updateSummary();
+      if (n === 2) onRoomChange();
+    }
+
+    async function fetchPending() {
+      const today = new Date();
+      const fallback = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const date = document.getElementById("checkDate").value || fallback;
+      const res = await fetch(`${SCRIPT_URL}?action=pending&date=${encodeURIComponent(date)}&emp=${encodeURIComponent(currentEmp)}`);
+      const data = await res.json();
+      if (data.status !== "success") throw new Error(data.message || "โหลดรายการค้างไม่สำเร็จ");
+      pendingAll = data.pending || [];
+      return pendingAll;
+    }
+
+    async function onRoomChange() {
+      if (currentRound !== 2) return;
+      const room = document.getElementById("roomInput").value.trim();
+      if (room === lastRound2Room) return;
+      lastRound2Room = room;
+      answers = {};
+      roundItemMap = {};
+      if (!room) {
+        round2Msg = "เลือกห้องเพื่อดูรายการที่ต้องตรวจซ้ำ";
+        renderChecklist(); updateSummary();
+        return;
+      }
+      round2Msg = `กำลังโหลดรายการค้างของห้อง ${room}...`;
+      renderChecklist(); updateSummary();
+      try {
+        const list = await fetchPending();
+        if (room !== lastRound2Room || currentRound !== 2) return;
+        list.filter(x => x.room === room).forEach(x => { roundItemMap[x.item] = x; });
+        Object.keys(roundItemMap).forEach(i => { answers[i] = "Yes"; });
+        round2Msg = Object.keys(roundItemMap).length ? "" : `ห้อง ${room} ไม่มีรายการค้างที่ต้องตรวจซ้ำ`;
+      } catch (err) {
+        round2Msg = "โหลดรายการค้างไม่สำเร็จ: " + err.message;
+        lastRound2Room = "";
+      }
+      renderChecklist(); updateSummary();
+    }
+
+    async function loadRefill() {
+      const wrap = document.getElementById("refillWrap");
+      const sum = document.getElementById("refillSummary");
+      sum.textContent = "กำลังโหลดรายการค้าง...";
+      wrap.innerHTML = "";
+      try {
+        const list = await fetchPending();
+        if (!list.length) {
+          sum.textContent = "ไม่มีรายการค้าง";
+          wrap.innerHTML = '<div class="round-note" style="padding:12px 4px;">ไม่มีรายการที่ต้องเติมของ</div>';
+          return;
+        }
+        const byRoom = {};
+        list.forEach(x => { (byRoom[x.room] = byRoom[x.room] || []).push(x); });
+        const rooms = Object.keys(byRoom).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const todo = list.filter(x => !x.refilled).length;
+        sum.textContent = `${rooms.length} ห้อง • รอเติมของ ${todo} รายการ • เติมแล้วรอตรวจซ้ำ ${list.length - todo} รายการ`;
+        wrap.innerHTML = rooms.map(room => {
+          const rows = byRoom[room];
+          const anyTodo = rows.some(x => !x.refilled);
+          const items = rows.map(x => `
+            <label class="refill-item ${x.refilled ? "done" : ""}">
+              <input type="checkbox" data-item="${escapeHtml(x.item)}" data-status="${x.status}" ${x.refilled ? "checked disabled" : ""}>
+              <span class="item-label">${escapeHtml(x.item)}
+                <span class="tag ${x.status === "No" ? "tag-no" : "tag-poor"}">${STATUS_TH[x.status]}</span>
+                ${x.recheckFailed ? '<span class="tag tag-poor">ตรวจซ้ำไม่ผ่าน</span>' : ""}
+                ${x.refilled ? `<span class="tag tag-yes">เติมแล้ว${x.refilledBy ? " • " + escapeHtml(x.refilledBy) : ""}</span>` : ""}
+              </span>
+            </label>`).join("");
+          const actions = anyTodo
+            ? `<div class="refill-actions">
+                 <button type="button" onclick="toggleRefillRoom(this)">เลือกทั้งหมด</button>
+                 <button type="button" onclick="refillReportRoom(this)">ออกรายงานห้องนี้</button>
+                 <button type="button" class="primary" onclick="submitRefill(this)">ยืนยันเติมของแล้ว</button>
+               </div>`
+            : '<div class="round-note" style="margin-top:8px;">เติมครบแล้ว • รอตรวจซ้ำ (ครั้งที่ 2)</div>';
+          return `<div class="refill-room" data-room="${escapeHtml(room)}">
+            <div class="refill-head"><strong>ห้อง ${escapeHtml(room)}</strong><span class="round-note">ตรวจเมื่อ ${escapeHtml(rows[0].date)}</span></div>
+            ${items}${actions}
+          </div>`;
+        }).join("");
+      } catch (err) {
+        sum.textContent = "โหลดรายการไม่สำเร็จ";
+        wrap.innerHTML = `<div style="padding:16px;color:#f87171;">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function toggleRefillRoom(btn) {
+      const boxes = [...btn.closest(".refill-room").querySelectorAll("input[type=checkbox]:not(:disabled)")];
+      const allOn = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !allOn; });
+    }
+
+    async function submitRefill(btn) {
+      const card = btn.closest(".refill-room");
+      const room = card.dataset.room;
+      const items = [...card.querySelectorAll("input[type=checkbox]:not(:disabled):checked")]
+        .map(cb => ({ item: cb.dataset.item, status: cb.dataset.status }));
+      if (!items.length) { alert("กรุณาติ๊กรายการที่เติมของแล้ว"); return; }
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ type: "refill", room: room, items: items, employeeId: currentEmp })
+        });
+        const result = await res.json();
+        if (result.status !== "success") throw new Error(result.message || "บันทึกไม่สำเร็จ");
+        await loadRefill();
+      } catch (err) {
+        alert("บันทึกไม่สำเร็จ: " + err.message);
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }
+
     async function submitChecklist() {
       const dateVal = document.getElementById("checkDate").value;
       const empVal = currentEmp;
@@ -1093,6 +1559,14 @@
         return;
       }
 
+      if (currentRound === 2) {
+        const need = Object.keys(roundItemMap);
+        if (!need.length) { alert("ห้องนี้ไม่มีรายการค้างที่ต้องตรวจซ้ำ"); return; }
+        if (need.some(i => !answers[i])) { alert("กรุณาตรวจซ้ำให้ครบทุกรายการ"); return; }
+        const notRefilled = need.filter(i => !roundItemMap[i].refilled).length;
+        if (notRefilled && !confirm(`มี ${notRefilled} รายการที่ยังไม่ได้ยืนยันว่าเติมของ ตรวจซ้ำต่อหรือไม่?`)) return;
+      }
+
       const payload = {
         date: dateVal,
         room: roomVal,
@@ -1100,6 +1574,7 @@
         checkedBy: empVal,
         items: answers,
         itemOrder: ALL_ITEMS,
+        round: currentRound,
         comment: commentVal
       };
 
@@ -1116,15 +1591,32 @@
         if (result.status !== "success") {
           throw new Error(result.message || "บันทึกไม่สำเร็จ");
         }
-        alert(`บันทึกสำเร็จ (${result.sheet}) โดยรหัสพนักงาน ${result.checkedBy}`);
+        const doneRound = currentRound;
+        const issueList = doneRound === 1
+          ? ALL_ITEMS.filter(i => answers[i] === "No" || answers[i] === "Poor").map(i => ({ item: i, status: answers[i] }))
+          : [];
+        showToast(doneRound === 2
+          ? `ห้อง ${roomVal} ตรวจครั้งที่ 2 เรียบร้อย`
+          : `บันทึกห้อง ${roomVal} แล้ว` + (issueList.length ? ` • ต้องเติมของ ${issueList.length} รายการ` : ""));
         document.getElementById("roomInput").value = "";
         document.getElementById("commentInput").value = "";
+        if (currentRound === 2) {
+          roundItemMap = {};
+          lastRound2Room = "";
+          round2Msg = "เลือกห้องเพื่อดูรายการที่ต้องตรวจซ้ำ";
+        }
         clearAll();
+        document.getElementById("roomsDate").value = dateVal;
+        if (doneRound === 1 && issueList.length) {
+          openRefillReport([{ room: roomVal, items: issueList }], dateVal, "room-" + roomVal, true);
+        } else {
+          switchView("rooms");
+        }
       } catch (err) {
         alert("บันทึกไม่สำเร็จ: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "บันทึกข้อมูล";
+        btn.textContent = currentRound === 2 ? "ยืนยันผ่านการตรวจครั้งที่ 2" : "บันทึกข้อมูล";
       }
     }
 
@@ -1175,14 +1667,16 @@ async function loadReport() {
     }
 
     // Keep the latest record for each room.
+    // Round 1 rows form the base; round 2 (re-check) values overlay and are marked "R2".
     const roomMap = new Map();
+    const r2Map = new Map();
 
     records.forEach(rec => {
-      if (!roomMap.has(rec.room)) {
-        roomMap.set(rec.room, rec);
+      if (rec.round === 2) {
+        r2Map.set(rec.room, Object.assign({}, r2Map.get(rec.room) || {}, rec.items || {}));
+        if (!roomMap.has(rec.room)) roomMap.set(rec.room, { room: rec.room, checkedBy: rec.checkedBy, comment: rec.comment, items: {} });
       } else {
-        const old = roomMap.get(rec.room);
-        // Records are read in sheet order.
+        // Records are read in sheet order: keep the latest round 1 record per room.
         roomMap.set(rec.room, rec);
       }
     });
@@ -1235,10 +1729,11 @@ async function loadReport() {
 
         const rec = roomMap.get(room);
 
+        const ov = (r2Map.get(room) || {})[topic] || "";
         const val =
-          rec.items && rec.items[topic]
+          ov || (rec.items && rec.items[topic]
             ? rec.items[topic]
-            : "";
+            : "");
 
         let cls = "";
 
@@ -1248,7 +1743,7 @@ async function loadReport() {
 
         html += `
           <td class="${cls}">
-            ${escapeHtml(val || "-")}
+            ${escapeHtml(val || "-")}${ov ? " (R2)" : ""}
           </td>
         `;
 
@@ -1314,14 +1809,41 @@ async function loadReport() {
       }
     }
 
+    function computeRoomStats(records) {
+      const map = {};
+      records.forEach(r => {
+        const room = String(r.room || "").trim(); if (!room) return;
+        const m = map[room] || (map[room] = { room, inspections: 0, yes: 0, no: 0, poor: 0, noItems: {}, poorItems: {} });
+        m.inspections++;
+        Object.entries(r.items || {}).forEach(([name, v]) => {
+          const val = String(v || "").trim().toLowerCase();
+          if (val === "yes") m.yes++;
+          else if (val === "no") { m.no++; m.noItems[name] = (m.noItems[name] || 0) + 1; }
+          else if (val === "poor") { m.poor++; m.poorItems[name] = (m.poorItems[name] || 0) + 1; }
+        });
+      });
+      const list = o => Object.entries(o).map(([n,c]) => escapeHtml(n) + (c > 1 ? ` ×${c}` : "")).join(", ");
+      return Object.values(map).map(m => {
+        const t = m.yes + m.no + m.poor;
+        m.noPct = t ? (m.no/t*100).toFixed(1) : "0.0";
+        m.poorPct = t ? (m.poor/t*100).toFixed(1) : "0.0";
+        m.noText = Object.entries(m.noItems).map(([n,c]) => n + (c > 1 ? ` x${c}` : "")).join(", ");
+        m.poorText = Object.entries(m.poorItems).map(([n,c]) => n + (c > 1 ? ` x${c}` : "")).join(", ");
+        m.detailHtml = (m.no ? `<div><span class="tag-no">No:</span> ${list(m.noItems)}</div>` : "") + (m.poor ? `<div><span class="tag-poor">Poor:</span> ${list(m.poorItems)}</div>` : "");
+        return m;
+      }).sort((a,b) => (b.no + b.poor) - (a.no + a.poor) || a.room.localeCompare(b.room, undefined, { numeric: true }));
+    }
+
     function renderMonthlyAnalysis(data) {
       const s = data.summary || {};
       const fmt = n => Number(n || 0).toLocaleString("en-US");
       document.getElementById("monthlySummary").innerHTML = [
-        ["Total Inspections", fmt(s.inspections)], ["Checklist Responses", fmt(s.total)],
-        ["Affected Rooms", fmt(s.affectedRooms)], ["Yes", `${fmt(s.yes)} (${s.yesPct || 0}%)`],
-        ["No + Poor", `${fmt((s.no||0)+(s.poor||0))} (${s.issuePct || 0}%)`]
-      ].map((x,i)=>`<div class="monthly-kpi"><small>${x[0]}</small><strong style="${i===2?'color:#15803d':i===3?'color:#b91c1c':''}">${x[1]}</strong></div>`).join("");
+        ["Total Inspections", fmt(s.inspections), ""], ["Checklist Responses", fmt(s.total), ""],
+        ["Yes", `${fmt(s.yes)} (${s.yesPct || 0}%)`, "color:#15803d"],
+        ["No", `${fmt(s.no)} (${s.total ? (s.no/s.total*100).toFixed(1) : 0}%)`, "color:#b91c1c"],
+        ["Poor", `${fmt(s.poor)} (${s.total ? (s.poor/s.total*100).toFixed(1) : 0}%)`, "color:#b45309"],
+        ["Affected Rooms", fmt(s.affectedRooms), ""]
+      ].concat(s.recheck && s.recheck.checked ? [["Re-check Resolved (R2)", `${fmt(s.recheck.resolved)} / ${fmt(s.recheck.checked)}`, "color:#15803d"]] : []).map(x=>`<div class="monthly-kpi"><small>${x[0]}</small><strong style="${x[2]}">${x[1]}</strong></div>`).join("");
 
       const total = Number(s.total || 0);
       const pct = n => total ? (Number(n||0)/total*100) : 0;
@@ -1337,19 +1859,30 @@ async function loadReport() {
         const noCount = rows.reduce((a,x)=>a+x.no,0);
         const poorCount = rows.reduce((a,x)=>a+x.poor,0);
         const issueCount = noCount + poorCount;
-        return { name: section.title, checked, yes: yesCount, no: noCount, poor: poorCount, issuePct: checked ? (issueCount/checked*100).toFixed(1) : "0.0" };
+        return { name: section.title, checked, yes: yesCount, no: noCount, poor: poorCount, noPct: checked ? (noCount/checked*100).toFixed(1) : "0.0", poorPct: checked ? (poorCount/checked*100).toFixed(1) : "0.0" };
       });
-      document.getElementById("monthlySectionWrap").innerHTML = `<table class="monthly-table"><thead><tr><th>Checklist Section</th><th>Responses</th><th>Yes</th><th>No</th><th>Poor</th><th>Issue %</th></tr></thead><tbody>${sectionRows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${fmt(x.checked)}</td><td>${fmt(x.yes)}</td><td>${fmt(x.no)}</td><td>${fmt(x.poor)}</td><td>${x.issuePct}%</td></tr>`).join("")}</tbody></table>`;
-      let table = `<table class="monthly-table" id="monthlyEquipmentTable"><thead><tr><th>Checklist Item / Equipment</th><th>Inspections</th><th>Yes</th><th>No</th><th>Poor</th><th>Issue %</th><th>Affected Rooms</th></tr></thead><tbody>`;
+      document.getElementById("monthlySectionWrap").innerHTML = `<table class="monthly-table"><thead><tr><th>Checklist Section</th><th>Responses</th><th>Yes</th><th>No</th><th>Poor</th><th>No %</th><th>Poor %</th></tr></thead><tbody>${sectionRows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${fmt(x.checked)}</td><td>${fmt(x.yes)}</td><td class="${x.no?'num-no':''}">${fmt(x.no)}</td><td class="${x.poor?'num-poor':''}">${fmt(x.poor)}</td><td>${x.noPct}%</td><td>${x.poorPct}%</td></tr>`).join("")}</tbody></table>`;
+      let table = `<table class="monthly-table" id="monthlyEquipmentTable"><thead><tr><th>Checklist Item / Equipment</th><th>Inspections</th><th>Yes</th><th>No</th><th>Poor</th><th>No %</th><th>Poor %</th><th>Affected Rooms</th></tr></thead><tbody>`;
       items.forEach(it => {
-        table += `<tr><td>${escapeHtml(it.name)}</td><td>${fmt(it.checked)}</td><td>${fmt(it.yes)}</td><td class="${it.no?'issue-cell':''}">${fmt(it.no)}</td><td class="${it.poor?'issue-cell':''}">${fmt(it.poor)}</td><td>${it.issuePct}%</td><td>${fmt(it.affectedRooms)}</td></tr>`;
+        table += `<tr><td>${escapeHtml(it.name)}</td><td>${fmt(it.checked)}</td><td>${fmt(it.yes)}</td><td class="${it.no?'num-no':''}">${fmt(it.no)}</td><td class="${it.poor?'num-poor':''}">${fmt(it.poor)}</td><td>${it.checked?(it.no/it.checked*100).toFixed(1):"0.0"}%</td><td>${it.checked?(it.poor/it.checked*100).toFixed(1):"0.0"}%</td><td>${fmt(it.affectedRooms)}</td></tr>`;
       });
       table += `</tbody></table>`;
       document.getElementById("monthlyEquipmentWrap").innerHTML = items.length ? table : '<div class="monthly-empty">ไม่มีข้อมูลในเดือนที่เลือก</div>';
 
-      const ranked = [...items].filter(x => x.no + x.poor > 0).sort((a,b)=>(b.no+b.poor)-(a.no+a.poor)).slice(0,10);
-      const maxIssue = Math.max(1,...ranked.map(x=>x.no+x.poor));
-      document.getElementById("monthlyRanking").innerHTML = ranked.length ? ranked.map(it=>`<div class="monthly-ranking-row"><div>${escapeHtml(it.name)}</div><div class="ranking-track"><div class="ranking-fill" style="width:${(it.no+it.poor)/maxIssue*100}%"></div></div><strong>${fmt(it.no+it.poor)}</strong></div>`).join("") : '<div class="monthly-empty">ไม่พบรายการ No / Poor</div>';
+      // ----- Room analysis (computed in the browser from records) -----
+      const roomRows = computeRoomStats(data.records || []);
+      document.getElementById("monthlyRoomWrap").innerHTML = roomRows.length
+        ? `<table class="monthly-table"><thead><tr><th>Room</th><th>Inspections</th><th>Yes</th><th>No</th><th>Poor</th><th>No %</th><th>Poor %</th><th>รายการที่พบปัญหา</th></tr></thead><tbody>${roomRows.map(r=>`<tr><td>${escapeHtml(r.room)}</td><td>${fmt(r.inspections)}</td><td>${fmt(r.yes)}</td><td class="${r.no?'num-no':''}">${fmt(r.no)}</td><td class="${r.poor?'num-poor':''}">${fmt(r.poor)}</td><td>${r.noPct}%</td><td>${r.poorPct}%</td><td class="room-detail">${r.detailHtml || '<span style="color:#15803d">ไม่พบปัญหา</span>'}</td></tr>`).join("")}</tbody></table>`
+        : '<div class="monthly-empty">ไม่มีข้อมูลในเดือนที่เลือก</div>';
+
+      // ----- Problem ranking: No and Poor shown separately -----
+      const rankList = (key, cls) => {
+        const list = [...items].filter(x => x[key] > 0).sort((a,b)=>b[key]-a[key]).slice(0,10);
+        const mx = Math.max(1,...list.map(x=>x[key]));
+        return list.length ? list.map(it=>`<div class="monthly-ranking-row"><div>${escapeHtml(it.name)}</div><div class="ranking-track"><div class="ranking-fill ${cls}" style="width:${it[key]/mx*100}%"></div></div><strong>${fmt(it[key])}</strong></div>`).join("") : '<div class="monthly-empty">ไม่พบรายการ</div>';
+      };
+      document.getElementById("monthlyRanking").innerHTML = `<div class="ranking-grid"><div><div class="ranking-sub no">Top 10 — No</div>${rankList("no","fill-no")}</div><div><div class="ranking-sub poor">Top 10 — Poor</div>${rankList("poor","fill-poor")}</div></div>`;
+      const ranked = [...items].filter(x => x.no + x.poor > 0).sort((a,b)=>(b.no+b.poor)-(a.no+a.poor));
       const remarks = ranked.slice(0,3).map(it=>`<li><b>${escapeHtml(it.name)}</b>: พบ No ${fmt(it.no)} ครั้ง และ Poor ${fmt(it.poor)} ครั้ง รวม ${fmt(it.no+it.poor)} ครั้ง จากการตรวจ ${fmt(it.checked)} ครั้ง</li>`);
       document.getElementById("monthlyRemarks").innerHTML = remarks.length ? `<ul>${remarks.join("")}</ul><div>ควรตรวจสอบสาเหตุและติดตามผลรายการที่มีปัญหาสูงสุดในการตรวจรอบถัดไป</div>` : "ไม่พบรายการที่มีสถานะ No หรือ Poor ในเดือนนี้";
     }
@@ -1373,17 +1906,19 @@ async function loadReport() {
         ["Issue Responses (No + Poor)", (s.no||0)+(s.poor||0)], ["Affected Rooms (unique)", s.affectedRooms || 0]
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), "Summary");
-      const equipmentRows = [["Checklist Item","Inspections","Yes","No","Poor","Issue %","Affected Rooms"]].concat((d.items||[]).map(x=>[x.name,x.checked,x.yes,x.no,x.poor,x.issuePct,x.affectedRooms]));
+      const equipmentRows = [["Checklist Item","Inspections","Yes","No","Poor","No %","Poor %","Affected Rooms"]].concat((d.items||[]).map(x=>[x.name,x.checked,x.yes,x.no,x.poor,x.checked?Number((x.no/x.checked*100).toFixed(1)):0,x.checked?Number((x.poor/x.checked*100).toFixed(1)):0,x.affectedRooms]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(equipmentRows), "Equipment Analysis");
       const itemMap = new Map((d.items||[]).map(x => [x.name, x]));
-      const sectionRows = [["Checklist Section","Responses","Yes","No","Poor","Issue %"]];
+      const sectionRows = [["Checklist Section","Responses","Yes","No","Poor","No %","Poor %"]];
       SECTIONS.forEach(section => {
         const rows = section.items.map(name => itemMap.get(name)).filter(Boolean);
         const checked = rows.reduce((a,x)=>a+x.checked,0), yesCount = rows.reduce((a,x)=>a+x.yes,0);
         const noCount = rows.reduce((a,x)=>a+x.no,0), poorCount = rows.reduce((a,x)=>a+x.poor,0);
-        sectionRows.push([section.title,checked,yesCount,noCount,poorCount,checked?Number(((noCount+poorCount)/checked*100).toFixed(1)):0]);
+        sectionRows.push([section.title,checked,yesCount,noCount,poorCount,checked?Number((noCount/checked*100).toFixed(1)):0,checked?Number((poorCount/checked*100).toFixed(1)):0]);
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sectionRows), "Section Analysis");
+      const roomExport = [["Room","Inspections","Yes","No","Poor","No %","Poor %","No Items","Poor Items"]].concat(computeRoomStats(d.records||[]).map(r=>[r.room,r.inspections,r.yes,r.no,r.poor,Number(r.noPct),Number(r.poorPct),r.noText,r.poorText]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(roomExport), "Room Analysis");
       const rawHeaders = ["Date","Room","Checked By","Comment",...(d.headers||[])];
       const rawRows = (d.records||[]).map(r=>[r.date,r.room,r.checkedBy,r.comment,...(d.headers||[]).map(h=>(r.items||{})[h]||"")]);
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([rawHeaders,...rawRows]), "Raw Data");
